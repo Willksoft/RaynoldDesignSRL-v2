@@ -6,6 +6,7 @@ import Clients from './components/Clients';
 import Services from './components/Services';
 import Products from './components/Products';
 import ProductsPage from './components/ProductsPage';
+import FavoritesPage from './components/FavoritesPage';
 import ProjectsPage from './components/ProjectsPage';
 import About from './components/About';
 import AiConsultant from './components/AiConsultant';
@@ -141,6 +142,9 @@ const AnimatedRoutes = () => {
         } />
         <Route path="/products" element={
            <CrtTransition><ProductsPage /></CrtTransition>
+        } />
+        <Route path="/favorites" element={
+           <CrtTransition><FavoritesPage /></CrtTransition>
         } />
         <Route path="/projects" element={
            <CrtTransition><ProjectsPage /></CrtTransition>

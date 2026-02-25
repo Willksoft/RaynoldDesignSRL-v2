@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingBag, ArrowUpRight, Check, Share2, ShieldCheck } from 'lucide-react';
+import { X, ShoppingBag, ArrowUpRight, Check, Share2, ShieldCheck, Star } from 'lucide-react';
 import { ProductItem } from '../types';
 import { useShop } from '../context/ShopContext';
 
@@ -11,7 +11,7 @@ interface ProductModalProps {
 }
 
 const ProductModal: React.FC<ProductModalProps> = ({ product, isOpen, onClose }) => {
-  const { addToCart, cart } = useShop();
+  const { addToCart, cart, toggleFavorite, favorites } = useShop();
 
   // Disable body scroll when modal is open
   useEffect(() => {
@@ -26,6 +26,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, isOpen, onClose })
   if (!product) return null;
 
   const isInCart = cart.some(item => item.id === product.id);
+  const isFavorite = favorites.includes(product.id);
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
@@ -67,6 +68,16 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, isOpen, onClose })
                  <span className="px-3 py-1 bg-raynold-red text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg">
                     {product.category}
                  </span>
+               </div>
+               
+               {/* Favorite Button */}
+               <div className="absolute top-4 right-16 z-20">
+                  <button 
+                    onClick={() => toggleFavorite(product.id)}
+                    className="p-2 bg-black/50 backdrop-blur-sm text-white rounded-full hover:bg-yellow-500 hover:text-white transition-colors"
+                  >
+                     <Star size={20} fill={isFavorite ? "currentColor" : "none"} className={isFavorite ? "text-yellow-500" : ""} />
+                  </button>
                </div>
             </div>
 

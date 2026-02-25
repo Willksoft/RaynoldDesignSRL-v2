@@ -158,14 +158,14 @@ const Navbar: React.FC = () => {
                  <Search size={20} />
                </button>
 
-               <button className="relative text-gray-400 hover:text-raynold-red transition-colors">
+               <Link to="/favorites" className="relative text-gray-400 hover:text-raynold-red transition-colors">
                  <Star size={20} />
                  {favorites.length > 0 && (
                    <span className="absolute -top-2 -right-2 w-4 h-4 bg-raynold-red text-white text-[10px] flex items-center justify-center rounded-full font-bold">
                      {favorites.length}
                    </span>
                  )}
-               </button>
+               </Link>
                <button onClick={toggleCart} className="relative text-gray-400 hover:text-raynold-green transition-colors">
                  <ShoppingCart size={20} />
                  {cart.length > 0 && (
