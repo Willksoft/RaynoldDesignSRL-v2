@@ -123,8 +123,19 @@ const ScrollDrone: React.FC = () => {
 
   const typedText = useTypewriter(displayText);
 
-  // Detect active section
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect active section and mobile
   useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    // Initial check
+    checkMobile();
+    
+    window.addEventListener('resize', checkMobile);
+    
     const handleScroll = () => {
       // If scanning or idle, priority changes
       if (isIdle || isScanning) return;
@@ -155,7 +166,10 @@ const ScrollDrone: React.FC = () => {
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkMobile);
+    };
   }, [activeSection, isIdle, isScanning]);
 
   // Track Mouse & Idle Logic
@@ -258,6 +272,8 @@ const ScrollDrone: React.FC = () => {
 
   const { x, y, isRepelling } = calculatePosition();
   
+  if (isMobile) return null;
+
   // Dynamic Color Logic
   const droneColor = isRepelling ? '#ff0000' : (isScanning ? '#00ff00' : (isIdle ? '#0099ff' : currentConfig.color));
 
