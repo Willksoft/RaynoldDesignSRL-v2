@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Mail, MapPin, ArrowRight, Phone, Send } from 'lucide-react';
 
@@ -9,8 +9,30 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const defaultFooterData = {
+  ctaTitle: "¿Tienes un proyecto en mente?",
+  ctaSubtitle: "Transformamos tu visión en realidad visual.",
+  ctaButtonText: "Cotizar Ahora",
+  ctaButtonLink: "https://wa.me/18295807411",
+  brandDescription: "Expertos en diseño gráfico, impresión y soluciones publicitarias futuristas en República Dominicana.",
+  instagramUrl: "https://instagram.com/raynolddesignsrl",
+  whatsappUrl: "https://wa.me/18295807411",
+  emailUrl: "mailto:cotizaciones@raynolddesignssrl.com",
+  location: "Punta Cana, República Dominicana",
+  phone: "829-580-7411",
+  email: "cotizaciones@raynolddesignssrl.com"
+};
+
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  const [footerData, setFooterData] = useState(defaultFooterData);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('admin_footer_data');
+    if (saved) {
+      setFooterData(JSON.parse(saved));
+    }
+  }, []);
 
   return (
     <footer className="bg-black pt-10 pb-6 px-4">
@@ -24,17 +46,17 @@ const Footer: React.FC = () => {
         <div className="bg-white/5 border-b border-white/10 p-8 md:p-12 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
            <div className="relative z-10">
               <h3 className="text-2xl md:text-3xl font-futuristic font-bold text-white mb-2">
-                ¿Tienes un proyecto en mente?
+                {footerData.ctaTitle}
               </h3>
-              <p className="text-gray-400">Transformamos tu visión en realidad visual.</p>
+              <p className="text-gray-400">{footerData.ctaSubtitle}</p>
            </div>
            <a 
-             href="https://wa.me/18295807411" 
+             href={footerData.ctaButtonLink} 
              target="_blank" 
              rel="noreferrer"
              className="relative z-10 px-8 py-3 bg-white text-black font-bold rounded-full hover:bg-gray-200 transition-colors flex items-center gap-2"
            >
-             Cotizar Ahora <ArrowRight size={18} />
+             {footerData.ctaButtonText} <ArrowRight size={18} />
            </a>
         </div>
 
@@ -53,16 +75,16 @@ const Footer: React.FC = () => {
                 </div>
             </Link>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Expertos en diseño gráfico, impresión y soluciones publicitarias futuristas en República Dominicana.
+              {footerData.brandDescription}
             </p>
             <div className="flex gap-3">
-              <a href="https://instagram.com/raynolddesignsrl" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-gradient-to-tr hover:from-yellow-500 hover:via-red-500 hover:to-purple-500 hover:text-white transition-all duration-300">
+              <a href={footerData.instagramUrl} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-gradient-to-tr hover:from-yellow-500 hover:via-red-500 hover:to-purple-500 hover:text-white transition-all duration-300">
                 <Instagram size={18} />
               </a>
-              <a href="https://wa.me/18295807411" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-[#25D366] hover:text-white transition-all duration-300">
+              <a href={footerData.whatsappUrl} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-[#25D366] hover:text-white transition-all duration-300">
                 <WhatsAppIcon className="w-5 h-5" />
               </a>
-              <a href="mailto:cotizaciones@raynolddesignssrl.com" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white hover:text-black transition-all duration-300">
+              <a href={footerData.emailUrl} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white hover:text-black transition-all duration-300">
                 <Mail size={18} />
               </a>
             </div>
@@ -96,15 +118,15 @@ const Footer: React.FC = () => {
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-gray-500 text-sm">
                 <MapPin size={18} className="text-raynold-red shrink-0 mt-0.5" />
-                <span>Punta Cana, República Dominicana</span>
+                <span>{footerData.location}</span>
               </li>
               <li className="flex items-center gap-3 text-gray-500 text-sm">
                 <Phone size={18} className="text-raynold-green shrink-0" />
-                <span>829-580-7411</span>
+                <span>{footerData.phone}</span>
               </li>
               <li className="flex items-center gap-3 text-gray-500 text-sm">
                 <Send size={18} className="text-blue-400 shrink-0" />
-                <span>cotizaciones@raynolddesignssrl.com</span>
+                <span>{footerData.email}</span>
               </li>
             </ul>
           </div>

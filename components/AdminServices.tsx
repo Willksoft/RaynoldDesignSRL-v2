@@ -1,59 +1,54 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Copy, LayoutGrid, List as ListIcon } from 'lucide-react';
-
-export interface Service {
-  id: string;
-  title: string;
-  desc: string;
-  price?: number;
-}
-
-const defaultServices: Service[] = [
-  { id: '1', title: 'Señalización Corporativa', desc: 'Letreros 3D, tótems, cajas de luz y señalética interna.' },
-  { id: '2', title: 'Impresión Gran Formato', desc: 'Vallas, banners, vinilos adhesivos y microperforados.' },
-  { id: '3', title: 'Rotulación de Vehículos', desc: 'Car wrapping total o parcial con vinilos de alta durabilidad.' },
-  { id: '4', title: 'Material Promocional', desc: 'Tazas, gorras, bolígrafos y artículos personalizados.' },
-];
+import { Plus, Edit2, Trash2, Copy, LayoutGrid, List as ListIcon, Save, X } from 'lucide-react';
+import { servicesData, ServiceDetail } from '../data/services';
 
 const AdminServices = () => {
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<ServiceDetail[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingService, setEditingService] = useState<Service | null>(null);
+  const [editingService, setEditingService] = useState<ServiceDetail | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem('raynold_services');
+    const saved = localStorage.getItem('admin_services_data');
     if (saved) {
       setServices(JSON.parse(saved));
     } else {
-      setServices(defaultServices);
+      setServices(servicesData);
+      localStorage.setItem('admin_services_data', JSON.stringify(servicesData));
     }
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('raynold_services', JSON.stringify(services));
-  }, [services]);
+  const saveServices = (newServices: ServiceDetail[]) => {
+    setServices(newServices);
+    localStorage.setItem('admin_services_data', JSON.stringify(newServices));
+  };
 
   const handleDelete = (id: string) => {
     if (window.confirm('¿Estás seguro de que deseas eliminar este servicio?')) {
-      setServices(services.filter(s => s.id !== id));
+      saveServices(services.filter(s => s.id !== id));
     }
   };
 
-  const handleDuplicate = (service: Service) => {
+  const handleDuplicate = (service: ServiceDetail) => {
     const newId = Math.random().toString(36).substr(2, 9);
-    setServices([...services, { ...service, id: newId, title: `${service.title} (Copia)` }]);
+    saveServices([...services, { ...service, id: newId, title: `${service.title} (Copia)`, slug: `${service.slug}-copia` }]);
   };
 
-  const handleOpenModal = (service?: Service) => {
+  const handleOpenModal = (service?: ServiceDetail) => {
     if (service) {
       setEditingService(service);
     } else {
       setEditingService({
         id: Math.random().toString(36).substr(2, 9),
+        slug: '',
         title: '',
-        desc: '',
-        price: 0
+        description: '',
+        fullDescription: '',
+        icon: null as any, // We will not edit icons for now, or just keep it simple
+        color: 'white',
+        image: '',
+        features: [],
+        benefits: []
       });
     }
     setIsModalOpen(true);
@@ -65,11 +60,29 @@ const AdminServices = () => {
 
     const exists = services.find(s => s.id === editingService.id);
     if (exists) {
-      setServices(services.map(s => s.id === editingService.id ? editingService : s));
+      saveServices(services.map(s => s.id === editingService.id ? editingService : s));
     } else {
-      setServices([...services, editingService]);
+      saveServices([...services, editingService]);
     }
     setIsModalOpen(false);
+  };
+
+  const handleFeatureChange = (index: number, value: string) => {
+    if (!editingService) return;
+    const newFeatures = [...editingService.features];
+    newFeatures[index] = value;
+    setEditingService({ ...editingService, features: newFeatures });
+  };
+
+  const addFeature = () => {
+    if (!editingService) return;
+    setEditingService({ ...editingService, features: [...editingService.features, ''] });
+  };
+
+  const removeFeature = (index: number) => {
+    if (!editingService) return;
+    const newFeatures = editingService.features.filter((_, i) => i !== index);
+    setEditingService({ ...editingService, features: newFeatures });
   };
 
   return (
@@ -121,7 +134,7 @@ const AdminServices = () => {
                 {services.map((service) => (
                   <tr key={service.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                     <td className="p-4 font-bold text-white">{service.title}</td>
-                    <td className="p-4 text-gray-400 text-sm">{service.desc}</td>
+                    <td className="p-4 text-gray-400 text-sm">{service.description}</td>
                     <td className="p-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button 
@@ -188,7 +201,7 @@ const AdminServices = () => {
                 </button>
               </div>
               <h3 className="text-xl font-bold text-white mb-2 pr-24">{service.title}</h3>
-              <p className="text-gray-400 text-sm">{service.desc}</p>
+              <p className="text-gray-400 text-sm">{service.description}</p>
             </div>
           ))}
           {services.length === 0 && (
@@ -201,49 +214,105 @@ const AdminServices = () => {
 
       {/* Add/Edit Modal */}
       {isModalOpen && editingService && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0A0A0A] border border-white/10 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="p-6 border-b border-white/10">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#0A0A0A] border border-white/10 rounded-xl shadow-2xl w-full max-w-2xl my-8">
+            <div className="p-6 border-b border-white/10 flex justify-between items-center sticky top-0 bg-[#0A0A0A] z-10 rounded-t-xl">
               <h3 className="font-bold text-xl text-white">
                 {services.find(s => s.id === editingService.id) ? 'Editar Servicio' : 'Nuevo Servicio'}
               </h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white"><X size={24} /></button>
             </div>
             
-            <form onSubmit={handleSave} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Título del Servicio</label>
-                <input 
-                  type="text" 
-                  required
-                  value={editingService.title}
-                  onChange={(e) => setEditingService({...editingService, title: e.target.value})}
-                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
-                />
+            <form onSubmit={handleSave} className="p-6 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Título del Servicio</label>
+                  <input 
+                    type="text" 
+                    required
+                    value={editingService.title}
+                    onChange={(e) => setEditingService({...editingService, title: e.target.value})}
+                    className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Slug (URL)</label>
+                  <input 
+                    type="text" 
+                    required
+                    value={editingService.slug}
+                    onChange={(e) => setEditingService({...editingService, slug: e.target.value})}
+                    className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Descripción</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Descripción Corta</label>
                 <textarea 
                   required
-                  value={editingService.desc}
-                  onChange={(e) => setEditingService({...editingService, desc: e.target.value})}
-                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none h-24 resize-none"
+                  value={editingService.description}
+                  onChange={(e) => setEditingService({...editingService, description: e.target.value})}
+                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none h-20 resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Precio Base (DOP) - Opcional</label>
-                <input 
-                  type="number" 
-                  min="0"
-                  step="0.01"
-                  value={editingService.price || ''}
-                  onChange={(e) => setEditingService({...editingService, price: parseFloat(e.target.value) || 0})}
-                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Descripción Completa</label>
+                <textarea 
+                  required
+                  value={editingService.fullDescription}
+                  onChange={(e) => setEditingService({...editingService, fullDescription: e.target.value})}
+                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none h-32 resize-none"
                 />
               </div>
 
-              <div className="pt-4 flex justify-end gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Color de Acento</label>
+                  <select 
+                    value={editingService.color}
+                    onChange={(e) => setEditingService({...editingService, color: e.target.value as any})}
+                    className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                  >
+                    <option value="red">Rojo</option>
+                    <option value="green">Verde</option>
+                    <option value="white">Blanco</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">URL Imagen</label>
+                  <input 
+                    type="url" 
+                    value={editingService.image}
+                    onChange={(e) => setEditingService({...editingService, image: e.target.value})}
+                    className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="block text-xs font-bold text-gray-400 uppercase">Características</label>
+                  <button type="button" onClick={addFeature} className="text-xs text-raynold-red hover:text-red-400 font-bold flex items-center gap-1"><Plus size={14}/> Añadir</button>
+                </div>
+                <div className="space-y-2">
+                  {editingService.features.map((feature, index) => (
+                    <div key={index} className="flex gap-2">
+                      <input 
+                        type="text" 
+                        value={feature}
+                        onChange={(e) => handleFeatureChange(index, e.target.value)}
+                        className="flex-1 bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                      />
+                      <button type="button" onClick={() => removeFeature(index)} className="p-2 text-gray-500 hover:text-red-500"><Trash2 size={18}/></button>
+                    </div>
+                  ))}
+                  {editingService.features.length === 0 && <p className="text-sm text-gray-500 italic">No hay características añadidas.</p>}
+                </div>
+              </div>
+
+              <div className="pt-4 flex justify-end gap-3 sticky bottom-0 bg-[#0A0A0A] pb-2">
                 <button 
                   type="button"
                   onClick={() => setIsModalOpen(false)} 
@@ -253,9 +322,9 @@ const AdminServices = () => {
                 </button>
                 <button 
                   type="submit"
-                  className="px-6 py-2 bg-raynold-red text-white font-bold rounded-lg hover:bg-red-700 transition-colors"
+                  className="px-6 py-2 bg-raynold-red text-white font-bold rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
                 >
-                  Guardar
+                  <Save size={18} /> Guardar
                 </button>
               </div>
             </form>

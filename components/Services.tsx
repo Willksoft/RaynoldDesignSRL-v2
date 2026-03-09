@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { servicesData } from '../data/services';
+import { servicesData, ServiceDetail } from '../data/services';
 import TiltCard from './TiltCard';
 import { useUI } from '../context/UIContext';
 
@@ -35,6 +35,14 @@ const getColorStyles = (color: 'red' | 'green' | 'white') => {
 
 const Services: React.FC = () => {
   const { setDroneTarget } = useUI();
+  const [services, setServices] = useState<ServiceDetail[]>(servicesData);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('admin_services_data');
+    if (saved) {
+      setServices(JSON.parse(saved));
+    }
+  }, []);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>, title: string) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -67,7 +75,7 @@ const Services: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {servicesData.map((service, index) => {
+          {services.map((service, index) => {
             const styles = getColorStyles(service.color);
             
             return (
@@ -84,7 +92,7 @@ const Services: React.FC = () => {
                       <div className="relative z-10">
                         {/* Icon Container */}
                         <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mb-8 border transition-all duration-300 ${styles.wrapper} ${styles.hoverBorder} group-hover:scale-105`}>
-                          <service.icon className={`w-10 h-10 ${styles.icon}`} strokeWidth={1.5} />
+                          {service.icon && <service.icon className={`w-10 h-10 ${styles.icon}`} strokeWidth={1.5} />}
                         </div>
                         
                         <h3 className="text-2xl font-bold text-white font-futuristic mb-4 group-hover:text-raynold-red transition-colors">

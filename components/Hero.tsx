@@ -3,7 +3,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Zap, Cpu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const slides = [
+export interface HeroSlide {
+  id: number;
+  image: string;
+  title: string;
+  subtitle: string;
+  headlineTop: string;
+  headlineBottom: string;
+}
+
+const defaultSlides: HeroSlide[] = [
   {
     id: 1,
     image: "https://images.unsplash.com/photo-1563089145-599997674d42?q=80&w=2070&auto=format&fit=crop", 
@@ -34,15 +43,26 @@ const slides = [
 
 const Hero: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [slides, setSlides] = useState<HeroSlide[]>(defaultSlides);
 
   useEffect(() => {
+    const savedSlides = localStorage.getItem('admin_hero_slides');
+    if (savedSlides) {
+      setSlides(JSON.parse(savedSlides));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (slides.length === 0) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   const waLink = "https://wa.me/18295807411?text=Hola,%20me%20gustaría%20cotizar%20un%20proyecto%20con%20ustedes.";
+
+  if (slides.length === 0) return null;
 
   return (
     <section id="hero" className="relative h-screen w-full overflow-hidden bg-black">

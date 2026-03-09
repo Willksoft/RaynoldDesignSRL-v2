@@ -16,6 +16,8 @@ import AdminSuppliers from './AdminSuppliers';
 import AdminPOS from './AdminPOS';
 import AdminSellers from './AdminSellers';
 import AdminPaymentMethods from './AdminPaymentMethods';
+import AdminAccounts from './AdminAccounts';
+import AdminFooter from './AdminFooter';
 
 export const AdminLayout = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -131,6 +133,13 @@ export const AdminLayout = () => {
             <span className="font-bold text-sm">Inicio (Hero)</span>
           </Link>
           <Link 
+            to="/admin/footer" 
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/footer') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+          >
+            <LayoutDashboard size={18} />
+            <span className="font-bold text-sm">Pie de Página (Footer)</span>
+          </Link>
+          <Link 
             to="/admin/products" 
             className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/products') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
           >
@@ -164,6 +173,13 @@ export const AdminLayout = () => {
           >
             <CreditCard size={18} />
             <span className="font-bold text-sm">Métodos de Pago</span>
+          </Link>
+          <Link 
+            to="/admin/accounts" 
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/accounts') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+          >
+            <Briefcase size={18} />
+            <span className="font-bold text-sm">Cuentas y Flujo</span>
           </Link>
           <Link 
             to="/admin/services" 
@@ -218,11 +234,13 @@ export const AdminLayout = () => {
           <Route path="/clients" element={<AdminClients />} />
           <Route path="/expenses" element={<AdminExpenses />} />
           <Route path="/hero" element={<AdminHero />} />
+          <Route path="/footer" element={<AdminFooter />} />
           <Route path="/products" element={<AdminPanel />} />
           <Route path="/categories" element={<AdminCategories />} />
           <Route path="/suppliers" element={<AdminSuppliers />} />
           <Route path="/sellers" element={<AdminSellers />} />
           <Route path="/payment-methods" element={<AdminPaymentMethods />} />
+          <Route path="/accounts" element={<AdminAccounts />} />
           <Route path="/services" element={<AdminServices />} />
           <Route path="/brands" element={<AdminBrands />} />
           <Route path="/projects" element={<AdminProjects />} />
