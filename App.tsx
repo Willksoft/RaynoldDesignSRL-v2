@@ -137,7 +137,7 @@ const AnimatedRoutes = () => {
   
   return (
     <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+      <Routes location={location}>
         <Route path="/" element={
            <CrtTransition><Home /></CrtTransition>
         } />

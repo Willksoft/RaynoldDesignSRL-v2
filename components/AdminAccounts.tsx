@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Search, Building2, ArrowRightLeft, DollarSign, List as ListIcon, LayoutGrid, ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
+export type AccountType = 'BANK' | 'CASH' | 'CARD_PROCESSOR' | 'OTHER';
+
 export interface Account {
   id: string;
   name: string;
+  type: AccountType;
   bankName?: string;
   accountNumber?: string;
-  accountType?: string;
+  accountSubType?: string; // Corriente, Ahorros, etc.
   balance: number;
   isDefaultReceiving?: boolean;
   isDefaultPaying?: boolean;
@@ -24,8 +27,9 @@ export interface Transaction {
 }
 
 const defaultAccounts: Account[] = [
-  { id: 'acc-1', name: 'Caja Chica', balance: 5000, isDefaultReceiving: true, isDefaultPaying: true },
-  { id: 'acc-2', name: 'Banco Popular', bankName: 'Banco Popular', accountNumber: '123456789', accountType: 'Corriente', balance: 150000 }
+  { id: 'acc-1', name: 'Caja Chica', type: 'CASH', balance: 5000, isDefaultReceiving: true, isDefaultPaying: true },
+  { id: 'acc-2', name: 'Banco Popular', type: 'BANK', bankName: 'Banco Popular', accountNumber: '123456789', accountSubType: 'Corriente', balance: 150000 },
+  { id: 'acc-3', name: 'Carnet Azul', type: 'CARD_PROCESSOR', balance: 0 }
 ];
 
 const AdminAccounts = () => {
@@ -38,9 +42,10 @@ const AdminAccounts = () => {
 
   const [accountForm, setAccountForm] = useState<Partial<Account>>({
     name: '',
+    type: 'BANK',
     bankName: '',
     accountNumber: '',
-    accountType: '',
+    accountSubType: '',
     balance: 0,
     isDefaultReceiving: false,
     isDefaultPaying: false
@@ -211,8 +216,13 @@ const AdminAccounts = () => {
             <div key={account.id} className="bg-[#141414] border border-white/10 rounded-xl p-6 relative group">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-white">{account.name}</h3>
-                  {account.bankName && <p className="text-sm text-gray-400">{account.bankName} - {account.accountType}</p>}
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-white">{account.name}</h3>
+                    <span className="text-[10px] px-2 py-0.5 bg-white/5 text-gray-400 rounded uppercase tracking-wider border border-white/10">
+                      {account.type}
+                    </span>
+                  </div>
+                  {account.bankName && <p className="text-sm text-gray-400">{account.bankName} - {account.accountSubType}</p>}
                   {account.accountNumber && <p className="text-xs font-mono text-gray-500 mt-1">{account.accountNumber}</p>}
                 </div>
                 <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -288,24 +298,40 @@ const AdminAccounts = () => {
               <button onClick={() => setIsAccountModalOpen(false)} className="text-gray-400 hover:text-white"><Trash2 size={20} className="hidden" /><span className="text-2xl leading-none">&times;</span></button>
             </div>
             <form onSubmit={handleAccountSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-400 mb-1">Nombre de la Cuenta *</label>
-                <input required type="text" value={accountForm.name} onChange={e => setAccountForm({...accountForm, name: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Banco Popular USD" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-400 mb-1">Banco (Opcional)</label>
-                <input type="text" value={accountForm.bankName} onChange={e => setAccountForm({...accountForm, bankName: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Banco Popular" />
-              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-1">Tipo de Cuenta</label>
-                  <input type="text" value={accountForm.accountType} onChange={e => setAccountForm({...accountForm, accountType: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Ahorro" />
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Nombre de la Cuenta *</label>
+                  <input required type="text" value={accountForm.name} onChange={e => setAccountForm({...accountForm, name: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Banco Popular USD" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-1">Número de Cuenta</label>
-                  <input type="text" value={accountForm.accountNumber} onChange={e => setAccountForm({...accountForm, accountNumber: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. 123456789" />
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Tipo de Cuenta *</label>
+                  <select required value={accountForm.type} onChange={e => setAccountForm({...accountForm, type: e.target.value as AccountType})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none">
+                    <option value="BANK">Banco</option>
+                    <option value="CASH">Efectivo / Caja</option>
+                    <option value="CARD_PROCESSOR">Procesador de Tarjeta</option>
+                    <option value="OTHER">Otro</option>
+                  </select>
                 </div>
               </div>
+
+              {accountForm.type === 'BANK' && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-1">Nombre del Banco</label>
+                    <input type="text" value={accountForm.bankName} onChange={e => setAccountForm({...accountForm, bankName: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Banco Popular" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">Sub-tipo (Ahorro/Corriente)</label>
+                      <input type="text" value={accountForm.accountSubType} onChange={e => setAccountForm({...accountForm, accountSubType: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. Ahorro" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">Número de Cuenta</label>
+                      <input type="text" value={accountForm.accountNumber} onChange={e => setAccountForm({...accountForm, accountNumber: e.target.value})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" placeholder="Ej. 123456789" />
+                    </div>
+                  </div>
+                </>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-400 mb-1">Balance Inicial</label>
                 <input type="number" step="0.01" value={accountForm.balance} onChange={e => setAccountForm({...accountForm, balance: parseFloat(e.target.value) || 0})} className="w-full bg-black border border-white/10 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none" disabled={!!editingAccount} />

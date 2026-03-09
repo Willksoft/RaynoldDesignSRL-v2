@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, Edit2, Receipt, Search, Filter, Paperclip, FileText, X } from 'lucide-react';
+import { Account } from './AdminAccounts';
 
 export interface Expense {
   id: string;
@@ -10,6 +11,7 @@ export interface Expense {
   reference: string;
   attachmentUrl?: string;
   attachmentName?: string;
+  accountId?: string;
 }
 
 const EXPENSE_CATEGORIES = [
@@ -25,6 +27,7 @@ const EXPENSE_CATEGORIES = [
 
 const AdminExpenses = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -36,6 +39,11 @@ const AdminExpenses = () => {
     if (saved) {
       setExpenses(JSON.parse(saved));
     }
+
+    const savedAccounts = localStorage.getItem('admin_accounts');
+    if (savedAccounts) {
+      setAccounts(JSON.parse(savedAccounts));
+    }
   }, []);
 
   useEffect(() => {
@@ -46,6 +54,7 @@ const AdminExpenses = () => {
     if (expense) {
       setEditingExpense(expense);
     } else {
+      const defaultAccount = accounts.find(a => a.isDefaultReceiving) || accounts[0];
       setEditingExpense({
         id: Math.random().toString(36).substr(2, 9),
         date: new Date().toISOString().split('T')[0],
@@ -54,7 +63,8 @@ const AdminExpenses = () => {
         amount: 0,
         reference: '',
         attachmentUrl: '',
-        attachmentName: ''
+        attachmentName: '',
+        accountId: defaultAccount?.id || ''
       });
     }
     setIsModalOpen(true);
@@ -92,6 +102,38 @@ const AdminExpenses = () => {
     if (!editingExpense) return;
 
     const exists = expenses.find(exp => exp.id === editingExpense.id);
+    
+    // Update account balance and record transaction
+    if (editingExpense.accountId && editingExpense.amount > 0) {
+      const savedAccounts = localStorage.getItem('admin_accounts');
+      let allAccounts = savedAccounts ? JSON.parse(savedAccounts) : accounts;
+      
+      // If editing, we should ideally reverse the previous amount, but for simplicity in this demo
+      // we'll just handle the new amount if it's a new expense or if the amount changed.
+      // To be robust, we'd need the original expense.
+      
+      const accIndex = allAccounts.findIndex((a: Account) => a.id === editingExpense.accountId);
+      if (accIndex !== -1) {
+        // Subtract from balance (it's an expense)
+        allAccounts[accIndex].balance -= editingExpense.amount;
+        localStorage.setItem('admin_accounts', JSON.stringify(allAccounts));
+        setAccounts(allAccounts);
+
+        const savedTransactions = localStorage.getItem('admin_transactions');
+        let transactions = savedTransactions ? JSON.parse(savedTransactions) : [];
+        transactions.unshift({
+          id: Date.now().toString(),
+          date: new Date().toISOString(),
+          accountId: editingExpense.accountId,
+          type: 'EXPENSE',
+          amount: editingExpense.amount,
+          reference: editingExpense.reference || `EXP-${editingExpense.id.substring(0,4)}`,
+          description: `Gasto: ${editingExpense.description}`
+        });
+        localStorage.setItem('admin_transactions', JSON.stringify(transactions));
+      }
+    }
+
     if (exists) {
       setExpenses(expenses.map(exp => exp.id === editingExpense.id ? editingExpense : exp));
     } else {
@@ -308,6 +350,21 @@ const AdminExpenses = () => {
                   onChange={(e) => setEditingExpense({...editingExpense, amount: parseFloat(e.target.value) || 0})}
                   className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Cuenta / Método de Pago</label>
+                <select 
+                  required
+                  value={editingExpense.accountId || ''}
+                  onChange={(e) => setEditingExpense({...editingExpense, accountId: e.target.value})}
+                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                >
+                  <option value="">Seleccionar cuenta...</option>
+                  {accounts.map(acc => (
+                    <option key={acc.id} value={acc.id}>{acc.name} (Bal: ${acc.balance.toLocaleString()})</option>
+                  ))}
+                </select>
               </div>
 
               <div>

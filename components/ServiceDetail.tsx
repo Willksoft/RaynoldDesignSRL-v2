@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Zap } from 'lucide-react';
-import { servicesData } from '../data/services';
+import { servicesData, ServiceDetail as ServiceDetailType } from '../data/services';
 
 // WhatsApp Icon Component
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -13,7 +13,24 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 
 const ServiceDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const service = servicesData.find(s => s.slug === slug);
+  const [service, setService] = React.useState<ServiceDetailType | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('admin_services_data');
+    let currentServices = servicesData;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      currentServices = parsed.map((s: any) => {
+        const original = servicesData.find(os => os.id === s.id);
+        return {
+          ...s,
+          icon: original ? original.icon : null
+        };
+      });
+    }
+    const found = currentServices.find(s => s.slug === slug);
+    setService(found || null);
+  }, [slug]);
 
   // Scroll to top on mount
   useEffect(() => {

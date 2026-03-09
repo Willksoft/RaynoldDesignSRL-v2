@@ -54,6 +54,34 @@ export interface ContactInfo {
   address?: string;
 }
 
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  image: string;
+  bio: string;
+  color: string;
+  socials?: {
+    linkedin?: string;
+    twitter?: string;
+    instagram?: string;
+  };
+}
+
+export interface AboutContent {
+  title: string;
+  subtitle: string;
+  historyTitle: string;
+  historyText1: string;
+  historyText2: string;
+  historyText3: string;
+  historyImage?: string;
+  stats: {
+    projects: string;
+    brands: string;
+  };
+}
+
 export enum FormStatus {
   IDLE = 'IDLE',
   LOADING = 'LOADING',

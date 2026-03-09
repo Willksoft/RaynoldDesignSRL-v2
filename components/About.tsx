@@ -1,9 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Target, Users, Lightbulb, Rocket, Linkedin, Instagram, Twitter } from 'lucide-react';
+import { AboutContent, TeamMember } from '../types';
 
-const teamMembers = [
+const INITIAL_ABOUT: AboutContent = {
+  title: "NOSOTROS",
+  subtitle: "En Raynold Design SRL, no solo imprimimos o fabricamos; materializamos ideas. Somos arquitectos de la imagen corporativa del futuro.",
+  historyTitle: "Nuestra Historia",
+  historyText1: "Fundada en 2018 y registrada bajo el RNC 131765602, Raynold Design srl comenzó su trayectoria en Santo Domingo y, con el tiempo, se trasladó a el municipio de Verón, en Punta Cana.",
+  historyText2: "En Raynold Design srl, nos especializamos en ofrecer soluciones creativas y personalizadas. Nuestro portafolio incluye la creación de letreros innovadores, cajas de luces, letreros en 3D, cortes a láser y CNC, impresiónes de alta calidad, y rotulaciones corporativas. Además, ofrecemos una amplia gama de artículos de merchandising para potenciar la identidad de marca de nuestros clientes.",
+  historyText3: "Nuestro compromiso con la calidad, la innovación y la atención al detalle nos permite brindar resultados excepcionales en cada proyecto.",
+  historyImage: "https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop",
+  stats: {
+    projects: "500+",
+    brands: "50+"
+  }
+};
+
+const INITIAL_TEAM: TeamMember[] = [
   {
+    id: "1",
     name: "Raynold",
     role: "CEO & Fundador",
     image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop",
@@ -11,6 +27,7 @@ const teamMembers = [
     color: "border-raynold-red"
   },
   {
+    id: "2",
     name: "Elena V.",
     role: "Directora Creativa",
     image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000&auto=format&fit=crop",
@@ -18,6 +35,7 @@ const teamMembers = [
     color: "border-raynold-green"
   },
   {
+    id: "3",
     name: "Marcus D.",
     role: "Jefe de Producción",
     image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000&auto=format&fit=crop",
@@ -25,6 +43,7 @@ const teamMembers = [
     color: "border-blue-500"
   },
   {
+    id: "4",
     name: "Sarah L.",
     role: "Lead Designer",
     image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1000&auto=format&fit=crop",
@@ -34,6 +53,17 @@ const teamMembers = [
 ];
 
 const About: React.FC = () => {
+  const [about, setAbout] = useState<AboutContent>(INITIAL_ABOUT);
+  const [team, setTeam] = useState<TeamMember[]>(INITIAL_TEAM);
+
+  useEffect(() => {
+    const savedAbout = localStorage.getItem('raynold_about_content');
+    if (savedAbout) setAbout(JSON.parse(savedAbout));
+
+    const savedTeam = localStorage.getItem('raynold_team_members');
+    if (savedTeam) setTeam(JSON.parse(savedTeam));
+  }, []);
+
   return (
     <div className="pt-24 min-h-screen bg-black relative overflow-hidden">
       {/* Background Effects */}
@@ -48,11 +78,11 @@ const About: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-5xl md:text-7xl font-futuristic font-black text-white mb-6"
           >
-            NOSOTROS
+            {about.title}
           </motion.h1>
           <div className="w-32 h-2 bg-gradient-to-r from-raynold-red via-white to-raynold-green mx-auto rounded-full mb-8"></div>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto font-light leading-relaxed">
-            En <span className="text-white font-bold">Raynold Design SRL</span>, no solo imprimimos o fabricamos; materializamos ideas. Somos arquitectos de la imagen corporativa del futuro.
+            {about.subtitle}
           </p>
         </div>
 
@@ -66,13 +96,13 @@ const About: React.FC = () => {
           >
              <div className="aspect-square rounded-2xl overflow-hidden border border-white/10 relative group">
                 <img 
-                  src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop" 
+                  src={about.historyImage || "https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop"} 
                   alt="Equipo trabajando" 
                   className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
                 <div className="absolute bottom-6 left-6">
-                   <h3 className="text-3xl font-futuristic font-bold text-white">Nuestra Historia</h3>
+                   <h3 className="text-3xl font-futuristic font-bold text-white">{about.historyTitle}</h3>
                 </div>
              </div>
              {/* Decor */}
@@ -86,19 +116,22 @@ const About: React.FC = () => {
              className="space-y-6"
           >
             <p className="text-gray-400 text-lg leading-relaxed">
-              Fundada con la convicción de que la publicidad debe evolucionar, Raynold Design nació para desafiar lo convencional. Desde nuestros inicios en Santo Domingo, nos hemos dedicado a perfeccionar el arte de la comunicación visual.
+              {about.historyText1}
             </p>
             <p className="text-gray-400 text-lg leading-relaxed">
-              Combinamos artesanía tradicional con tecnología de punta, utilizando maquinaria de última generación para cortes láser, impresión UV y fabricación 3D, garantizando acabados que destacan en cualquier entorno.
+              {about.historyText2}
+            </p>
+            <p className="text-gray-400 text-lg leading-relaxed">
+              {about.historyText3}
             </p>
             
             <div className="flex gap-4 pt-4">
                <div className="px-6 py-4 bg-white/5 rounded-xl border border-white/10 text-center">
-                 <span className="block text-3xl font-black text-raynold-red font-futuristic">500+</span>
+                 <span className="block text-3xl font-black text-raynold-red font-futuristic">{about.stats.projects}</span>
                  <span className="text-xs uppercase tracking-wider text-gray-500">Proyectos</span>
                </div>
                <div className="px-6 py-4 bg-white/5 rounded-xl border border-white/10 text-center">
-                 <span className="block text-3xl font-black text-raynold-green font-futuristic">50+</span>
+                 <span className="block text-3xl font-black text-raynold-green font-futuristic">{about.stats.brands}</span>
                  <span className="text-xs uppercase tracking-wider text-gray-500">Marcas</span>
                </div>
             </div>
@@ -134,9 +167,9 @@ const About: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers.map((member, index) => (
+            {team.map((member, index) => (
               <motion.div
-                key={index}
+                key={member.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}

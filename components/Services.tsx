@@ -40,7 +40,16 @@ const Services: React.FC = () => {
   useEffect(() => {
     const saved = localStorage.getItem('admin_services_data');
     if (saved) {
-      setServices(JSON.parse(saved));
+      const parsed = JSON.parse(saved);
+      // Restore icons from servicesData by ID
+      const restored = parsed.map((s: any) => {
+        const original = servicesData.find(os => os.id === s.id);
+        return {
+          ...s,
+          icon: original ? original.icon : null
+        };
+      });
+      setServices(restored);
     }
   }, []);
 

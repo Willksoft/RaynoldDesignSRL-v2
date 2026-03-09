@@ -15,9 +15,10 @@ import AdminCategories from './AdminCategories';
 import AdminSuppliers from './AdminSuppliers';
 import AdminPOS from './AdminPOS';
 import AdminSellers from './AdminSellers';
-import AdminPaymentMethods from './AdminPaymentMethods';
 import AdminAccounts from './AdminAccounts';
 import AdminFooter from './AdminFooter';
+import AdminAbout from './AdminAbout';
+import AdminMedia from './AdminMedia';
 
 export const AdminLayout = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -140,6 +141,20 @@ export const AdminLayout = () => {
             <span className="font-bold text-sm">Pie de Página (Footer)</span>
           </Link>
           <Link 
+            to="/admin/media" 
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/media') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+          >
+            <ImageIcon size={18} />
+            <span className="font-bold text-sm">Multimedia (Storage)</span>
+          </Link>
+          <Link 
+            to="/admin/about" 
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/about') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+          >
+            <Users size={18} />
+            <span className="font-bold text-sm">Nosotros (About)</span>
+          </Link>
+          <Link 
             to="/admin/products" 
             className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/products') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
           >
@@ -166,13 +181,6 @@ export const AdminLayout = () => {
           >
             <User size={18} />
             <span className="font-bold text-sm">Vendedores</span>
-          </Link>
-          <Link 
-            to="/admin/payment-methods" 
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname.includes('/payment-methods') ? 'bg-raynold-red/20 text-raynold-red border border-raynold-red/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
-          >
-            <CreditCard size={18} />
-            <span className="font-bold text-sm">Métodos de Pago</span>
           </Link>
           <Link 
             to="/admin/accounts" 
@@ -235,11 +243,12 @@ export const AdminLayout = () => {
           <Route path="/expenses" element={<AdminExpenses />} />
           <Route path="/hero" element={<AdminHero />} />
           <Route path="/footer" element={<AdminFooter />} />
+          <Route path="/media" element={<AdminMedia />} />
+          <Route path="/about" element={<AdminAbout />} />
           <Route path="/products" element={<AdminPanel />} />
           <Route path="/categories" element={<AdminCategories />} />
           <Route path="/suppliers" element={<AdminSuppliers />} />
           <Route path="/sellers" element={<AdminSellers />} />
-          <Route path="/payment-methods" element={<AdminPaymentMethods />} />
           <Route path="/accounts" element={<AdminAccounts />} />
           <Route path="/services" element={<AdminServices />} />
           <Route path="/brands" element={<AdminBrands />} />

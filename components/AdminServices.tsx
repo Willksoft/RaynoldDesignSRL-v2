@@ -11,7 +11,16 @@ const AdminServices = () => {
   useEffect(() => {
     const saved = localStorage.getItem('admin_services_data');
     if (saved) {
-      setServices(JSON.parse(saved));
+      const parsed = JSON.parse(saved);
+      // Restore icons from servicesData by ID
+      const restored = parsed.map((s: any) => {
+        const original = servicesData.find(os => os.id === s.id);
+        return {
+          ...s,
+          icon: original ? original.icon : null
+        };
+      });
+      setServices(restored);
     } else {
       setServices(servicesData);
       localStorage.setItem('admin_services_data', JSON.stringify(servicesData));
@@ -281,13 +290,34 @@ const AdminServices = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">URL Imagen</label>
-                  <input 
-                    type="url" 
-                    value={editingService.image}
-                    onChange={(e) => setEditingService({...editingService, image: e.target.value})}
-                    className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
-                  />
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Imagen</label>
+                  <div className="flex gap-2">
+                    <input 
+                      type="text" 
+                      value={editingService.image}
+                      onChange={(e) => setEditingService({...editingService, image: e.target.value})}
+                      className="flex-1 bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none"
+                      placeholder="URL de la imagen..."
+                    />
+                    <label className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg cursor-pointer transition-colors flex items-center justify-center font-bold text-sm">
+                      Subir
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="hidden" 
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setEditingService({...editingService, image: reader.result as string});
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }} 
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
 

@@ -264,15 +264,35 @@ const AdminProjects = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">URL de Imagen</label>
-                <input 
-                  required
-                  type="url" 
-                  value={editingProject.image}
-                  onChange={e => setEditingProject({...editingProject, image: e.target.value})}
-                  className="w-full bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none transition-colors"
-                  placeholder="https://..."
-                />
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Imagen</label>
+                <div className="flex gap-2">
+                  <input 
+                    required
+                    type="text" 
+                    value={editingProject.image}
+                    onChange={e => setEditingProject({...editingProject, image: e.target.value})}
+                    className="flex-1 bg-black border border-white/20 rounded-lg px-4 py-2 text-white focus:border-raynold-red focus:outline-none transition-colors"
+                    placeholder="URL de la imagen..."
+                  />
+                  <label className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg cursor-pointer transition-colors flex items-center justify-center font-bold text-sm">
+                    Subir
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="hidden" 
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            setEditingProject({...editingProject, image: reader.result as string});
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }} 
+                    />
+                  </label>
+                </div>
               </div>
 
               <div className="pt-4 flex justify-end gap-3">

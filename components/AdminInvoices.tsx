@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Printer, Save, Trash2, ArrowLeft, FileText, Copy, Edit2, Settings, List as ListIcon, X, Download, DollarSign } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { Client } from './AdminClients';
-import { Service } from './AdminServices';
+import { ServiceDetail as Service } from '../data/services';
+
+import { Account } from './AdminAccounts';
 
 interface InvoiceItem {
   id: string;
@@ -16,7 +18,8 @@ export interface Payment {
   id: string;
   date: string;
   amount: number;
-  method: 'EFECTIVO' | 'TRANSFERENCIA' | 'TARJETA' | 'CHEQUE' | 'MIXTO';
+  method: string;
+  accountId: string;
   reference: string;
 }
 
@@ -33,6 +36,7 @@ interface CompanySettings {
 interface Invoice {
   id: string;
   type: 'COTIZACION' | 'FACTURA';
+  paymentType: 'CONTADO' | 'CREDITO';
   status: 'BORRADOR' | 'EMITIDA';
   ncfType: string;
   ncf: string;
@@ -51,6 +55,7 @@ interface Invoice {
   templateId: 'classic' | 'modern' | 'minimal';
   payments: Payment[];
   paymentStatus: 'PENDIENTE' | 'PARCIAL' | 'PAGADA';
+  applyTax?: boolean;
 }
 
 const ncfTypes = [
@@ -73,6 +78,7 @@ const defaultCompanySettings: CompanySettings = {
 const defaultInvoice: Invoice = {
   id: '',
   type: 'COTIZACION',
+  paymentType: 'CONTADO',
   status: 'BORRADOR',
   ncfType: '01',
   ncf: '',
@@ -88,7 +94,8 @@ const defaultInvoice: Invoice = {
   paymentTerms: 'FORMA DE PAGO: 50% ANTICIPADO, 50% CONTRA ENTREGA. TIEMPO DE PRODUCCION: 2 DIAS HABILES.',
   templateId: 'classic',
   payments: [],
-  paymentStatus: 'PENDIENTE'
+  paymentStatus: 'PENDIENTE',
+  applyTax: true
 };
 
 const AdminInvoices = () => {
@@ -96,6 +103,7 @@ const AdminInvoices = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [currentInvoice, setCurrentInvoice] = useState<Invoice | null>(null);
   const [view, setView] = useState<'list' | 'editor'>('list');
   const [companySettings, setCompanySettings] = useState<CompanySettings>(defaultCompanySettings);
@@ -107,7 +115,8 @@ const AdminInvoices = () => {
     id: '',
     date: new Date().toISOString().split('T')[0],
     amount: 0,
-    method: 'TRANSFERENCIA',
+    method: '',
+    accountId: '',
     reference: ''
   });
   
@@ -128,6 +137,16 @@ const AdminInvoices = () => {
 
     const savedCompanySettings = localStorage.getItem('raynold_company_settings');
     if (savedCompanySettings) setCompanySettings(JSON.parse(savedCompanySettings));
+
+    const savedAccounts = localStorage.getItem('admin_accounts');
+    if (savedAccounts) {
+      const parsed = JSON.parse(savedAccounts);
+      setAccounts(parsed);
+      const defaultAcc = parsed.find((a: Account) => a.isDefaultReceiving) || parsed[0];
+      if (defaultAcc) {
+        setNewPayment(prev => ({ ...prev, accountId: defaultAcc.id, method: defaultAcc.name }));
+      }
+    }
   }, []);
 
   // Save invoices
@@ -317,7 +336,8 @@ const AdminInvoices = () => {
 
   // Calculations
   const subtotal = currentInvoice?.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0) || 0;
-  const itbis = subtotal * 0.18;
+  const applyTax = currentInvoice?.applyTax !== false;
+  const itbis = applyTax ? subtotal * 0.18 : 0;
   const total = subtotal + itbis;
   const totalPaid = currentInvoice?.payments?.reduce((sum, p) => sum + p.amount, 0) || 0;
   const balanceDue = total - totalPaid;
@@ -327,11 +347,13 @@ const AdminInvoices = () => {
   };
 
   const handleAddPayment = () => {
-    if (!currentInvoice || newPayment.amount <= 0) return;
+    if (!currentInvoice || newPayment.amount <= 0 || !newPayment.accountId) return;
     
+    const account = accounts.find(a => a.id === newPayment.accountId);
     const payment: Payment = {
       ...newPayment,
-      id: Math.random().toString(36).substr(2, 9)
+      id: Math.random().toString(36).substr(2, 9),
+      method: account?.name || 'DESCONOCIDO'
     };
     
     const updatedPayments = [...(currentInvoice.payments || []), payment];
@@ -344,6 +366,29 @@ const AdminInvoices = () => {
       newStatus = 'PARCIAL';
     }
     
+    // Update account balance and record transaction
+    const savedAccounts = localStorage.getItem('admin_accounts');
+    let allAccounts = savedAccounts ? JSON.parse(savedAccounts) : accounts;
+    const accIndex = allAccounts.findIndex((a: Account) => a.id === payment.accountId);
+    if (accIndex !== -1) {
+      allAccounts[accIndex].balance += payment.amount;
+      localStorage.setItem('admin_accounts', JSON.stringify(allAccounts));
+      setAccounts(allAccounts);
+
+      const savedTransactions = localStorage.getItem('admin_transactions');
+      let transactions = savedTransactions ? JSON.parse(savedTransactions) : [];
+      transactions.unshift({
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        accountId: payment.accountId,
+        type: 'INCOME',
+        amount: payment.amount,
+        reference: payment.reference || `INV-${currentInvoice.number}`,
+        description: `Cobro de Factura #${currentInvoice.number}`
+      });
+      localStorage.setItem('admin_transactions', JSON.stringify(transactions));
+    }
+
     setCurrentInvoice({
       ...currentInvoice,
       payments: updatedPayments,
@@ -355,7 +400,8 @@ const AdminInvoices = () => {
       id: '',
       date: new Date().toISOString().split('T')[0],
       amount: 0,
-      method: 'TRANSFERENCIA',
+      method: '',
+      accountId: '',
       reference: ''
     });
   };
@@ -383,6 +429,41 @@ const AdminInvoices = () => {
   if (view === 'editor' && currentInvoice) {
     return (
       <div className="flex flex-col h-full bg-gray-100 text-black overflow-hidden print:bg-white print:h-auto print:overflow-visible">
+        <style dangerouslySetInnerHTML={{ __html: `
+          @media print {
+            @page {
+              margin: 0.5in;
+              size: letter;
+            }
+            body {
+              background: white !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .print-content {
+              width: 100% !important;
+              min-height: auto !important;
+              box-shadow: none !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              border: none !important;
+            }
+            .print-hidden {
+              display: none !important;
+            }
+            /* Ensure terms and conditions don't get cut off */
+            .whitespace-pre-wrap {
+              word-break: break-word;
+              overflow-wrap: break-word;
+            }
+            /* Fix for bottom cutting */
+            .invoice-container {
+              display: block !important;
+              height: auto !important;
+              overflow: visible !important;
+            }
+          }
+        ` }} />
         
         {/* Top Bar */}
         <div className="flex justify-between items-center p-4 bg-white border-b border-gray-200 shadow-sm print:hidden shrink-0 z-10">
@@ -435,6 +516,29 @@ const AdminInvoices = () => {
                   <option value="COTIZACION">Cotización</option>
                   <option value="FACTURA">Factura</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Tipo de Pago</label>
+                <select 
+                  value={currentInvoice.paymentType}
+                  onChange={(e) => updateCurrentInvoice('paymentType', e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg p-2 outline-none focus:border-raynold-red"
+                >
+                  <option value="CONTADO">Contado</option>
+                  <option value="CREDITO">Crédito</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 py-2">
+                <input 
+                  type="checkbox" 
+                  id="applyTax"
+                  checked={currentInvoice.applyTax !== false}
+                  onChange={(e) => updateCurrentInvoice('applyTax', e.target.checked)}
+                  className="w-4 h-4 text-raynold-red focus:ring-raynold-red border-gray-300 rounded"
+                />
+                <label htmlFor="applyTax" className="text-sm font-bold text-gray-700 cursor-pointer">Aplicar ITBIS (18%)</label>
               </div>
 
               {currentInvoice.type === 'FACTURA' && (
@@ -544,9 +648,9 @@ const AdminInvoices = () => {
           </div>
 
           {/* Right Panel: Document Preview (8.5x11) */}
-          <div className="flex-1 overflow-y-auto bg-gray-200 p-8 print:p-0 print:bg-white flex justify-center">
+          <div className="flex-1 overflow-y-auto bg-gray-200 p-8 print:p-0 print:bg-white flex justify-center invoice-container">
             
-            <div className="w-[8.5in] min-h-[11in] bg-white shadow-2xl print:shadow-none relative">
+            <div className="w-[8.5in] min-h-[11in] bg-white shadow-2xl print:shadow-none relative print-content">
               {currentInvoice.templateId === 'classic' && (
                 <div className="p-10 md:p-12 h-full flex flex-col">
                   
@@ -674,7 +778,7 @@ const AdminInvoices = () => {
                   </div>
 
                   {/* Footer & Totals */}
-                  <div className="mt-auto border-t border-gray-300 pt-4 flex justify-between text-sm">
+                  <div className="mt-8 print:mt-4 border-t border-gray-300 pt-4 flex justify-between text-sm print:break-inside-avoid">
                     <div className="w-3/5 pr-8 flex flex-col justify-between">
                       <div className="flex gap-2">
                         <span className="text-gray-500 font-medium">Notas:</span>
@@ -833,7 +937,7 @@ const AdminInvoices = () => {
                   </div>
 
                   {/* Footer & Totals */}
-                  <div className="mt-auto flex gap-8">
+                  <div className="mt-8 print:mt-4 flex gap-8 print:break-inside-avoid">
                     <div className="flex-1 space-y-6">
                       {currentInvoice.notes && (
                         <div>
@@ -983,7 +1087,7 @@ const AdminInvoices = () => {
                   </div>
 
                   {/* Footer & Totals */}
-                  <div className="mt-auto flex justify-end mb-12">
+                  <div className="mt-8 print:mt-4 flex justify-end mb-12 print:break-inside-avoid">
                     <div className="w-1/2">
                       <div className="space-y-2 text-sm border-t border-gray-200 pt-4">
                         <div className="flex justify-between text-gray-500">
@@ -1021,7 +1125,7 @@ const AdminInvoices = () => {
                     </div>
                   </div>
 
-                  <div className="border-t border-gray-200 pt-8 text-xs text-gray-500 grid grid-cols-2 gap-8">
+                  <div className="border-t border-gray-200 pt-8 text-xs text-gray-500 grid grid-cols-2 gap-8 print:break-inside-avoid">
                     {currentInvoice.notes && (
                       <div>
                         <p className="font-bold text-gray-900 mb-1">Notas</p>
@@ -1164,17 +1268,16 @@ const AdminInvoices = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Método</label>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Cuenta de Destino</label>
                     <select 
-                      value={newPayment.method}
-                      onChange={(e) => setNewPayment({...newPayment, method: e.target.value as any})}
+                      value={newPayment.accountId}
+                      onChange={(e) => setNewPayment({...newPayment, accountId: e.target.value})}
                       className="w-full border border-gray-300 rounded-lg p-2 outline-none focus:border-raynold-red"
                     >
-                      <option value="EFECTIVO">Efectivo</option>
-                      <option value="TRANSFERENCIA">Transferencia</option>
-                      <option value="TARJETA">Tarjeta</option>
-                      <option value="CHEQUE">Cheque</option>
-                      <option value="MIXTO">Mixto</option>
+                      <option value="">Seleccionar cuenta...</option>
+                      {accounts.map(acc => (
+                        <option key={acc.id} value={acc.id}>{acc.name} ({formatCurrency(acc.balance)})</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -1193,7 +1296,7 @@ const AdminInvoices = () => {
 
               <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-2">
                 <button onClick={() => setIsPaymentModalOpen(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg font-medium transition-colors">Cancelar</button>
-                <button onClick={handleAddPayment} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition-colors">Guardar Pago</button>
+                <button onClick={handleAddPayment} className="px-4 py-2 bg-raynold-red text-white rounded-lg hover:bg-red-700 font-medium transition-colors">Registrar Pago</button>
               </div>
             </div>
           </div>
@@ -1246,7 +1349,8 @@ const AdminInvoices = () => {
             <tbody>
               {invoices.map((invoice) => {
                 const subtotal = invoice.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-                const total = subtotal + (subtotal * 0.18);
+                const applyTax = invoice.applyTax !== false;
+                const total = subtotal + (applyTax ? subtotal * 0.18 : 0);
                 
                 return (
                   <tr key={invoice.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
