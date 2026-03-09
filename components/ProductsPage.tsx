@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, ArrowUpRight, Plus, Star, Check } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { allProducts } from '../data/products';
 import ProductModal from './ProductModal';
 import { ProductItem } from '../types';
 
@@ -10,12 +9,12 @@ const categories = ['Todos', 'Señalización', 'Impresión', 'Promocional', 'Tex
 
 const ProductsPage: React.FC = () => {
   const [filter, setFilter] = useState('Todos');
-  const { addToCart, toggleFavorite, favorites, cart } = useShop();
+  const { products, addToCart, toggleFavorite, favorites, cart } = useShop();
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
 
   const filteredProducts = filter === 'Todos' 
-    ? allProducts 
-    : allProducts.filter(p => p.category === filter);
+    ? products 
+    : products.filter(p => p.category === filter);
 
   return (
     <>

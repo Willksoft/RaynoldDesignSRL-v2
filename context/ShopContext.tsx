@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { ProductItem } from '../types';
+import { allProducts as initialProducts } from '../data/products';
 
 interface ShopContextType {
+  products: ProductItem[];
   cart: ProductItem[];
   favorites: string[]; // IDs of favorite products
   isCartOpen: boolean;
@@ -10,11 +12,15 @@ interface ShopContextType {
   toggleFavorite: (productId: string) => void;
   toggleCart: () => void;
   clearCart: () => void;
+  addProduct: (product: Omit<ProductItem, 'id'>) => void;
+  updateProduct: (id: string, product: Partial<ProductItem>) => void;
+  deleteProduct: (id: string) => void;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [cart, setCart] = useState<ProductItem[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -43,8 +49,28 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   
   const clearCart = () => setCart([]);
 
+  const addProduct = (product: Omit<ProductItem, 'id'>) => {
+    const newProduct: ProductItem = {
+      ...product,
+      id: Math.random().toString(36).substr(2, 9),
+    };
+    setProducts([...products, newProduct]);
+  };
+
+  const updateProduct = (id: string, updatedFields: Partial<ProductItem>) => {
+    setProducts(products.map(p => p.id === id ? { ...p, ...updatedFields } : p));
+  };
+
+  const deleteProduct = (id: string) => {
+    setProducts(products.filter(p => p.id !== id));
+    // Also remove from cart and favorites if deleted
+    setCart(cart.filter(item => item.id !== id));
+    setFavorites(favorites.filter(favId => favId !== id));
+  };
+
   return (
     <ShopContext.Provider value={{ 
+      products,
       cart, 
       favorites, 
       isCartOpen, 
@@ -52,7 +78,10 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       removeFromCart, 
       toggleFavorite, 
       toggleCart,
-      clearCart 
+      clearCart,
+      addProduct,
+      updateProduct,
+      deleteProduct
     }}>
       {children}
     </ShopContext.Provider>

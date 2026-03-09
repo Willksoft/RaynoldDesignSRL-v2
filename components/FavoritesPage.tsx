@@ -2,16 +2,15 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, ArrowUpRight, Plus, Star, Check, Trash2 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { allProducts } from '../data/products';
 import ProductModal from './ProductModal';
 import { ProductItem } from '../types';
 import { Link } from 'react-router-dom';
 
 const FavoritesPage: React.FC = () => {
-  const { addToCart, toggleFavorite, favorites, cart } = useShop();
+  const { products, addToCart, toggleFavorite, favorites, cart } = useShop();
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
 
-  const favoriteProducts = allProducts.filter(p => favorites.includes(p.id));
+  const favoriteProducts = products.filter(p => favorites.includes(p.id));
 
   return (
     <>

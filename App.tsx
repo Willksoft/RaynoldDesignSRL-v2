@@ -8,6 +8,7 @@ import Products from './components/Products';
 import ProductsPage from './components/ProductsPage';
 import FavoritesPage from './components/FavoritesPage';
 import ProjectsPage from './components/ProjectsPage';
+import AdminPanel from './components/AdminPanel';
 import About from './components/About';
 import AiConsultant from './components/AiConsultant';
 import Contact from './components/Contact';
@@ -145,6 +146,9 @@ const AnimatedRoutes = () => {
         } />
         <Route path="/favorites" element={
            <CrtTransition><FavoritesPage /></CrtTransition>
+        } />
+        <Route path="/admin" element={
+           <CrtTransition><AdminPanel /></CrtTransition>
         } />
         <Route path="/projects" element={
            <CrtTransition><ProjectsPage /></CrtTransition>
