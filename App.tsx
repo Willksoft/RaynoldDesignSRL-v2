@@ -8,7 +8,7 @@ import Products from './components/Products';
 import ProductsPage from './components/ProductsPage';
 import FavoritesPage from './components/FavoritesPage';
 import ProjectsPage from './components/ProjectsPage';
-import AdminPanel from './components/AdminPanel';
+import AdminLayout from './components/AdminLayout';
 import About from './components/About';
 import AiConsultant from './components/AiConsultant';
 import Contact from './components/Contact';
@@ -147,8 +147,8 @@ const AnimatedRoutes = () => {
         <Route path="/favorites" element={
            <CrtTransition><FavoritesPage /></CrtTransition>
         } />
-        <Route path="/admin" element={
-           <CrtTransition><AdminPanel /></CrtTransition>
+        <Route path="/admin/*" element={
+           <CrtTransition><AdminLayout /></CrtTransition>
         } />
         <Route path="/projects" element={
            <CrtTransition><ProjectsPage /></CrtTransition>
@@ -181,6 +181,35 @@ const Home = () => (
   </>
 );
 
+const AppContent = ({ loading }: { loading: boolean }) => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  return (
+    <div className={`min-h-screen bg-raynold-black text-white selection:bg-raynold-red selection:text-white font-sans flex flex-col relative overflow-x-hidden ${loading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
+      
+      {!isAdminRoute && (
+        <>
+          <Navbar />
+          <CartSidebar />
+          <ScrollDrone />
+          <ParallaxParticles />
+        </>
+      )}
+      
+      <main className="flex-grow relative z-10">
+        <AnimatedRoutes />
+      </main>
+      
+      {!isAdminRoute && (
+        <div className="relative z-20">
+          <Footer />
+        </div>
+      )}
+    </div>
+  );
+};
+
 const App: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
@@ -199,21 +228,7 @@ const App: React.FC = () => {
       <BrowserRouter>
         <ScrollToTop />
         <GsapController /> {/* Global Animation Controller */}
-        <div className={`min-h-screen bg-raynold-black text-white selection:bg-raynold-red selection:text-white font-sans flex flex-col relative overflow-x-hidden ${loading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
-          
-          <Navbar />
-          <CartSidebar />
-          <ScrollDrone />
-          <ParallaxParticles />
-          
-          <main className="flex-grow relative z-10">
-            <AnimatedRoutes />
-          </main>
-          
-          <div className="relative z-20">
-            <Footer />
-          </div>
-        </div>
+        <AppContent loading={loading} />
       </BrowserRouter>
     </>
   );

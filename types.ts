@@ -10,11 +10,40 @@ export interface ServiceItem {
 
 export interface ProductItem {
   id: string;
+  reference?: string;
   title: string;
   category: string;
   image: string;
   price?: string;
-  description?: string; // New field for detailed view
+  description?: string;
+  type?: 'product' | 'service';
+  unit?: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  type: 'product' | 'project';
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  taxId?: string; // RNC/NIT
+}
+
+export interface Expense {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  category: string;
+  reference?: string;
+  attachmentUrl?: string;
 }
 
 export interface ContactInfo {
